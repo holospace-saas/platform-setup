@@ -45,6 +45,15 @@ main() {
   local base ws
   base="$(pwd)"
   ws="$base/$WORKSPACE_PATH"
+
+  # Never install inside another repo: every project would be cloned again, nested in it.
+  # $HOME itself is not checked, so a dotfiles repo there does not block the install.
+  local dir="$base"
+  while [ "$dir" != "/" ] && [ "$dir" != "$HOME" ]; do
+    [ ! -e "$dir/.git" ] || fail "estás dentro de un repo de git ($dir). Parate en la carpeta donde van los proyectos (por ejemplo ~/Projects) y volvé a correr."
+    dir="$(dirname "$dir")"
+  done
+
   echo "Los proyectos se instalan en: $base"
 
   say "Homebrew"
